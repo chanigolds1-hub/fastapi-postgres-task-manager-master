@@ -72,3 +72,24 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
     db.delete(user)
     db.commit()
     return {"message": "המשתמש נמחק"}
+
+# ---------- Projects ----------
+@app.post("/projects", response_model=schemas.ProjectOut, status_code=status.HTTP_201_CREATED)
+def create_project(project: schemas.ProjectCreate, db: Session = Depends(get_db)):
+    new_project = models.Project(name=project.name, description=project.description)
+    db.add(new_project)
+    db.commit()
+    db.refresh(new_project)
+    return new_project
+
+@app.get("/projects", response_model=list[schemas.ProjectOut])
+def get_projects(db: Session = Depends(get_db)):
+    return db.query(models.Project).all()
+
+@app.get("/projects/{project_id}", response_model=schemas.ProjectOut)
+def get_project(project_id: int, db: Session = Depends(get_db)):
+    project = db.query(models.Project).filter(models.Project.id == project_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="הפרויקט לא נמצא")
+    return project
+

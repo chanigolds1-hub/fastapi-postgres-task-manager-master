@@ -1,3 +1,5 @@
+from asyncio import tasks
+
 from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from database import SessionLocal, engine, Base
@@ -92,4 +94,15 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
     if not project:
         raise HTTPException(status_code=404, detail="הפרויקט לא נמצא")
     return project
+
+@app.get("/tasks", response_model=list[schemas.TaskOut])
+def get_tasks(db: Session = Depends(get_db)):
+    return db.query(models.Task).all()
+
+@app.get("/tasks/{task_id}", response_model=schemas.TaskOut)
+def get_task(task_id: int, db: Session = Depends(get_db)):
+    tasks = db.query(models.Task).filter(models.Task.id == task_id).first()
+    if not tasks:
+        raise HTTPException(status_code=404, detail="המשימה לא נמצא")
+    return tasks
 

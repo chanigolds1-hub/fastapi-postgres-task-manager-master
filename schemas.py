@@ -1,15 +1,23 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional, Literal
 from datetime import datetime, date
 
 # ---------- Users ----------
-class UserCreate(BaseModel):
+Role = Literal["admin", "secretary", "user"]
+
+
+class UserRegister(BaseModel):
+    """הרשמה פתוחה: אין כאן role, כי המערכת קובעת 'user' בעצמה"""
     name: str
     email: EmailStr
-    role: str = "developer"
-    is_active: bool = True
     userName: str
     password: str
+
+
+class UserCreate(UserRegister):
+    """יצירת משתמש על ידי מנהל בלבד: כאן מותר לבחור תפקיד"""
+    role: Role = "user"
+    is_active: bool = True
 
 
 class UserOut(BaseModel):
@@ -24,9 +32,11 @@ class UserOut(BaseModel):
     class Config:
         from_attributes = True
 
-class UserResponse (BaseModel):
-    id: int
-    username: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
 
 # ---------- Projects ----------
 class ProjectCreate(BaseModel):
@@ -52,8 +62,9 @@ class TaskCreate(BaseModel):
     priority: Optional[str] = "low"
     user_id: Optional[int] = None
     project_id: Optional[int] = None
-    due_date: Optional[date] = None
-    estimated_hours: Optional[int] = None
+    due_date: date
+    estimated_hours: int
+
 
 class TaskUpdate(BaseModel):
     title: Optional[str] = None
@@ -64,6 +75,7 @@ class TaskUpdate(BaseModel):
     project_id: Optional[int] = None
     due_date: Optional[date] = None
     estimated_hours: Optional[int] = None
+
 
 class TaskOut(BaseModel):
     id: int
@@ -76,6 +88,23 @@ class TaskOut(BaseModel):
     created_at: datetime
     due_date: Optional[date] = None
     estimated_hours: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ---------- Comments ----------
+class CommentCreate(BaseModel):
+    content: str
+    task_id: int
+
+
+class CommentOut(BaseModel):
+    id: int
+    content: str
+    task_id: int
+    user_id: int
+    created_at: datetime
 
     class Config:
         from_attributes = True

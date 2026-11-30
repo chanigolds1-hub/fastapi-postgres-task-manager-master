@@ -11,7 +11,7 @@ class User(Base):
     name = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False, index=True)
     created_at = Column(DateTime, server_default=func.now())
-    role = Column(String, nullable=False, server_default="developer")
+    role = Column(String, nullable=False, server_default="user")
     is_active = Column(Boolean, server_default=expression.true())
     userName = Column(String, nullable=True)
     password = Column(String, nullable=True)

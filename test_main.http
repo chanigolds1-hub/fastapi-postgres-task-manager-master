@@ -1,11 +1,25 @@
-# Test your FastAPI endpoints
+### הרשמה (מקבלים תפקיד user)
+POST http://127.0.0.1:8000/register
+Content-Type: application/json
 
-GET http://127.0.0.1:8000/
-Accept: application/json
+{"name": "Dana", "email": "dana@example.com", "userName": "dana", "password": "1234"}
 
-###
+### כניסה - מחזיר access_token
+POST http://127.0.0.1:8000/login
+Content-Type: application/x-www-form-urlencoded
 
-GET http://127.0.0.1:8000/hello/User
-Accept: application/json
+username=dana&password=1234
 
-###
+### בלי טוקן -> 401
+GET http://127.0.0.1:8000/tasks
+
+### עם טוקן -> 200 (להדביק את הטוקן מהכניסה)
+GET http://127.0.0.1:8000/tasks
+Authorization: Bearer PASTE_TOKEN_HERE
+
+### משתמש רגיל מנסה ליצור פרויקט -> 403
+POST http://127.0.0.1:8000/projects
+Authorization: Bearer PASTE_TOKEN_HERE
+Content-Type: application/json
+
+{"name": "Project"}

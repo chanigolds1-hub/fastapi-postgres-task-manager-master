@@ -5,9 +5,21 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 import models
 import schemas
-from security import hash_password, verify_password, create_access_token, decode_access_token
+from security import (hash_password, verify_password, create_access_token,
+                      create_refresh_token, decode_access_token, decode_refresh_token)
 
 app = FastAPI(title="מערכת ניהול משימות")
+
+# CORS: מאפשר לאתר הריאקט (שרץ על פורט 5173) לשלוח בקשות לשרת
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # הכתובת של הקליינט
+    allow_credentials=True,
+    allow_methods=["*"],   # כל סוגי הבקשות: GET, POST, PUT, DELETE
+    allow_headers=["*"],   # כל ה-headers, כולל Authorization
+)
 
 # אומר ל-FastAPI שהטוקן מגיע ב-header:  Authorization: Bearer <token>
 # tokenUrl הוא הנתיב שממנו מקבלים טוקן (בשביל כפתור Authorize ב-Swagger)
@@ -94,8 +106,29 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     if not user.is_active:
         raise HTTPException(status_code=403, detail="המשתמש מושבת")
 
-    token = create_access_token(user.id)
-    return {"access_token": token, "token_type": "bearer"}
+    return {
+        "access_token": create_access_token(user.id, user.role),
+        "refresh_token": create_refresh_token(user.id),
+        "token_type": "bearer",
+    }
+
+
+@app.post("/refresh", response_model=schemas.Token)
+def refresh(data: schemas.RefreshRequest, db: Session = Depends(get_db)):
+    """מקבל refresh token ומחזיר זוג טוקנים חדש"""
+    user_id = decode_refresh_token(data.refresh_token)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="refresh token לא תקין או שפג תוקפו")
+
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="המשתמש לא קיים או מושבת")
+
+    return {
+        "access_token": create_access_token(user.id, user.role),
+        "refresh_token": create_refresh_token(user.id),
+        "token_type": "bearer",
+    }
 
 
 @app.get("/me", response_model=schemas.UserOut)

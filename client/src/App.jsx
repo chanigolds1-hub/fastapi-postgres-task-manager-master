@@ -4,6 +4,7 @@ import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import TasksPage from "./pages/TasksPage";
+import UsersPage from "./pages/UsersPage";
 import { NotFoundPage, UnauthorizedPage, ForbiddenPage } from "./pages/ErrorPages";
 
 export default function App() {
@@ -23,7 +24,7 @@ export default function App() {
 
           {/* ----- למנהל בלבד ----- */}
           <Route element={<ProtectedRoute roles={["admin"]} />}>
-            <Route path="/users" element={<h2>משתמשים (בקרוב)</h2>} />
+          <Route path="/users" element={<UsersPage />} />
           </Route>
         </Route>
       </Route>

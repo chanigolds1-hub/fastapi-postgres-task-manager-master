@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
+import ProjectsPage from "./pages/ProjectsPage";
 import { NotFoundPage, UnauthorizedPage, ForbiddenPage } from "./pages/ErrorPages";
 
 export default function App() {
@@ -17,7 +18,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Navigate to="/tasks" replace />} />
           <Route path="/tasks" element={<h2>משימות (בקרוב)</h2>} />
-          <Route path="/projects" element={<h2>פרויקטים (בקרוב)</h2>} />
+          <Route path="/projects" element={<ProjectsPage />} />
 
           {/* ----- למנהל בלבד ----- */}
           <Route element={<ProtectedRoute roles={["admin"]} />}>

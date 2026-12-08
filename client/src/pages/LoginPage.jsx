@@ -1,13 +1,25 @@
 import { useState } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/authContext";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, isLoggedIn } = useAuth();
+  const location = useLocation();
+  const from = location.state?.from || "/tasks"; // לאן לחזור אחרי הכניסה
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // כבר מחובר? -> מעבירים פנימה
+  if (isLoggedIn) {
+    return <Navigate to={from} replace />;
+  }
+
+  // כבר מחובר? -> מעבירים פנימה
+  if (isLoggedIn) {
+    return <Navigate to={from} replace />;
+  }
 
   async function handleSubmit(e) {
     e.preventDefault(); // מונע מהדפדפן לרענן את הדף בשליחת הטופס

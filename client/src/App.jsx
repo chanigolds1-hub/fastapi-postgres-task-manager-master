@@ -1,18 +1,33 @@
-import { useAuth } from "./auth/authContext";
+import { Routes, Route, Navigate } from "react-router-dom";
+import ProtectedRoute from "./auth/ProtectedRoute";
+import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
+import { NotFoundPage, UnauthorizedPage, ForbiddenPage } from "./pages/ErrorPages";
 
 export default function App() {
-  const { isLoggedIn, user, logout } = useAuth();
-
-  if (!isLoggedIn) {
-    return <LoginPage />;
-  }
-
   return (
-    <div>
-      <h1>שלום! את מחוברת</h1>
-      <p>מזהה: {user.id} | תפקיד: {user.role}</p>
-      <button onClick={logout}>יציאה</button>
-    </div>
+    <Routes>
+      {/* ----- דפים פתוחים לכולם ----- */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/401" element={<UnauthorizedPage />} />
+      <Route path="/403" element={<ForbiddenPage />} />
+
+      {/* ----- דפים למשתמש מחובר בלבד ----- */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Navigate to="/tasks" replace />} />
+          <Route path="/tasks" element={<h2>משימות (בקרוב)</h2>} />
+          <Route path="/projects" element={<h2>פרויקטים (בקרוב)</h2>} />
+
+          {/* ----- למנהל בלבד ----- */}
+          <Route element={<ProtectedRoute roles={["admin"]} />}>
+            <Route path="/users" element={<h2>משתמשים (בקרוב)</h2>} />
+          </Route>
+        </Route>
+      </Route>
+
+      {/* ----- כל כתובת אחרת ----- */}
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }

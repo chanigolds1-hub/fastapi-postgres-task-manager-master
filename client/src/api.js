@@ -38,5 +38,56 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+// ---------- חידוש טוקן אוטומטי (Refresh Token) ----------
 
+// אם כבר יש חידוש בתהליך - כל הבקשות מחכות לאותו חידוש
+let refreshPromise = null;
+
+async function refreshTokens() {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) {
+    throw new Error("אין refresh token");
+  }
+  // שימוש ב-axios הרגיל (לא ב-api) - כדי שהבקשה הזו לא תעבור שוב דרך ה-interceptor
+  const response = await axios.post(`${API_URL}/refresh`, { refresh_token: refreshToken });
+  saveTokens(response.data.access_token, response.data.refresh_token);
+  return response.data.access_token;
+}
+
+// Interceptor לתשובות: אם השרת החזיר 401 - מנסים לחדש את הטוקן ולשלוח שוב
+api.interceptors.response.use(
+  (response) => response, // תשובה תקינה - מעבירים הלאה כמו שהיא
+  async (error) => {
+    const originalRequest = error.config;
+
+    // לא מטפלים אם: זו לא שגיאת 401, או שכבר ניסינו פעם אחת, או שזו בקשת התחברות
+    if (
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      originalRequest.url === "/login"
+    ) {
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true; // מסמנים - כדי לא להיכנס ללולאה אינסופית
+
+    try {
+      if (!refreshPromise) {
+        refreshPromise = refreshTokens().finally(() => {
+          refreshPromise = null;
+        });
+      }
+      const newToken = await refreshPromise;
+
+      // שולחים שוב את הבקשה המקורית עם הטוקן החדש
+      originalRequest.headers.Authorization = `Bearer ${newToken}`;
+      return api(originalRequest);
+    } catch (refreshError) {
+      // גם ה-refresh נכשל -> החיבור הסתיים לגמרי
+      clearTokens();
+      window.dispatchEvent(new Event("session-expired")); // מודיעים ל-AuthProvider
+      return Promise.reject(refreshError);
+    }
+  }
+);
 export default api;

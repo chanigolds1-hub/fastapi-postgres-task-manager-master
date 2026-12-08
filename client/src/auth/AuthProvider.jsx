@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import api, { getAccessToken, saveTokens, clearTokens } from "../api";
 import { AuthContext } from "./authContext";
@@ -17,7 +18,19 @@ function userFromToken(token) {
 export default function AuthProvider({ children }) {
   // ערך התחלתי: אם כבר יש טוקן שמור (למשל אחרי רענון הדף) - המשתמש נשאר מחובר
   const [user, setUser] = useState(() => userFromToken(getAccessToken()));
+  const navigate = useNavigate();
 
+  // api.js מודיע כשה-refresh token נכשל -> מנתקים ומעבירים לדף 401
+  useEffect(() => {
+    function handleSessionExpired() {
+      setUser(null);
+      navigate("/401", { replace: true });
+    }
+
+    window.addEventListener("session-expired", handleSessionExpired);
+    // ניקוי: מסירים את ההאזנה כשהקומפוננטה נעלמת (כמו ngOnDestroy)
+    return () => window.removeEventListener("session-expired", handleSessionExpired);
+  }, [navigate]);
   async function login(username, password) {
     // השרת (OAuth2PasswordRequestForm) מצפה לנתונים בפורמט של טופס, לא JSON
     const form = new URLSearchParams();

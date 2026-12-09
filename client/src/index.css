@@ -149,3 +149,13 @@ th {
   margin: 0;
   color: #2563eb;
 }
+
+
+.info {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 0.6rem;
+  border-radius: 4px;
+  margin: 0;
+  text-align: center;
+}

@@ -3,10 +3,11 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/authContext";
 
 export default function LoginPage() {
-  const { login, isLoggedIn } = useAuth();
+  const { login, isLoggedIn, logoutMessage } = useAuth();
   const location = useLocation();
   const from = location.state?.from || "/tasks"; // לאן לחזור אחרי הכניסה
 
+  const message = logoutMessage; // הודעה (למשל: נותקת אוטומטית)
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -40,6 +41,8 @@ export default function LoginPage() {
       <form className="card" onSubmit={handleSubmit}>
         <h1>כניסה למערכת</h1>
 
+
+        {message && <p className="info">{message}</p>}
         <label>
           שם משתמש
           <input

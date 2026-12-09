@@ -35,12 +35,17 @@ REST API לניהול משימות של צוות פיתוח, בנוי עם **Fas
 
 1. נרשמים ב-`POST /register` (או משתמשים במנהל שנוצר בשלב 5).
 2. ב-Swagger לוחצים על **Authorize** 🔒 ומכניסים שם משתמש וסיסמה – Swagger מתחבר דרך `POST /login` ושולח את הטוקן בכל קריאה.
-3. מחוץ ל-Swagger: שולחים `POST /login` (form-data: `username`, `password`), מקבלים `access_token`,
-   ושולחים אותו בכל קריאה ב-header:
+3. מחוץ ל-Swagger: שולחים `POST /login` (form-data: `username`, `password`), מקבלים `access_token` ו-`refresh_token`,
+   ושולחים את ה-access token בכל קריאה ב-header:
    ```
    Authorization: Bearer <access_token>
    ```
    דוגמאות מוכנות נמצאות בקובץ `test_main.http`.
+4. ה-access token תקף 15 דקות. כשהוא פג, שולחים `POST /refresh` עם גוף JSON
+   `{"refresh_token": "<refresh_token>"}` ומקבלים זוג טוקנים חדש. ה-refresh token תקף 7 ימים.
+
+בתוך ה-access token נשמרים `sub` (id המשתמש), `role` ו-`type`. הקליינט קורא מהם את התפקיד כדי להחליט מה להציג.
+השרת מאפשר (CORS) בקשות מהקליינט בכתובת `http://localhost:5173`.
 
 ## תפקידים והרשאות
 
@@ -60,6 +65,7 @@ REST API לניהול משימות של צוות פיתוח, בנוי עם **Fas
 |------|------|----------|
 | Auth | `POST /register` | כולם (ללא טוקן) |
 | Auth | `POST /login` | כולם (ללא טוקן) |
+| Auth | `POST /refresh` | כולם (עם refresh token תקין) |
 | Auth | `GET /me` | כל משתמש מחובר |
 | Users | `POST /users` | admin |
 | Users | `GET /users`, `GET /users/{id}` | admin, secretary; ‏user – רק את עצמו |
@@ -88,7 +94,7 @@ REST API לניהול משימות של צוות פיתוח, בנוי עם **Fas
 | `main.py` | הנתיבים, האימות וההרשאות |
 | `models.py` | הטבלאות (SQLAlchemy) |
 | `schemas.py` | מבנה הנתונים שנכנסים ויוצאים (Pydantic) |
-| `security.py` | הצפנת סיסמאות ויצירה / קריאה של JWT |
+| `security.py` | הצפנת סיסמאות, יצירה וקריאה של access token ו-refresh token |
 | `database.py` | חיבור למסד הנתונים |
 | `alembic/` | מיגרציות |
 | `create_admin.py` | יצירת המנהל הראשון |
